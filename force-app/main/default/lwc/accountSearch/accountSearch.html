@@ -1,0 +1,103 @@
+<template>
+    <lightning-card title="Account Search" icon-name="standard:account">
+        <div class="slds-p-horizontal_medium">
+            <!-- Search Filters -->
+            <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-input
+                        type="search"
+                        label="Search Accounts"
+                        placeholder="Search by name or city..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}
+                        data-field="searchTerm">
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-combobox
+                        label="Industry"
+                        placeholder="Select Industry"
+                        options={industryOptions}
+                        value={selectedIndustry}
+                        onchange={handleIndustryChange}
+                        data-field="industry">
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-input
+                        type="text"
+                        label="State"
+                        placeholder="Enter state..."
+                        value={selectedState}
+                        onchange={handleStateChange}
+                        data-field="state">
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-m-vertical_medium">
+                    <lightning-spinner alternative-text="Loading accounts..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Data Table -->
+            <template if:false={isLoading}>
+                <template if:true={hasData}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={accounts}
+                        columns={columns}
+                        onsort={handleSort}
+                        sorted-by={sortBy}
+                        sorted-direction={sortDirection}
+                        onrowaction={handleRowAction}
+                        hide-checkbox-column="true">
+                    </lightning-datatable>
+
+                    <!-- Pagination -->
+                    <div class="slds-grid slds-grid_align-spread slds-m-top_medium">
+                        <div class="slds-col">
+                            <lightning-button
+                                label="Previous"
+                                onclick={handlePrevious}
+                                disabled={isFirstPage}
+                                variant="neutral">
+                            </lightning-button>
+                        </div>
+                        <div class="slds-col slds-text-align_center">
+                            <p class="pagination-info">
+                                Page {currentPage} of {totalPages} ({totalCount} total records)
+                            </p>
+                        </div>
+                        <div class="slds-col slds-text-align_right">
+                            <lightning-button
+                                label="Next"
+                                onclick={handleNext}
+                                disabled={isLastPage}
+                                variant="neutral">
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Empty State -->
+                <template if:false={hasData}>
+                    <div class="slds-text-align_center slds-m-vertical_large">
+                        <lightning-icon
+                            icon-name="standard:account"
+                            size="large"
+                            alternative-text="No accounts"
+                            class="slds-m-bottom_small">
+                        </lightning-icon>
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">No results found</h3>
+                        <p class="slds-text-body_regular">
+                            Try adjusting your search criteria or filters to find accounts.
+                        </p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
